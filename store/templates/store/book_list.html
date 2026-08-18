@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Catalog - Bookstore{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Filter by Genre</h5>
+            </div>
+            <ul class="list-group list-group-flush">
+                <a href="{% url 'book_list' %}" class="list-group-item list-group-item-action {% if not current_genre %}active{% endif %}">
+                    All Books
+                </a>
+                {% for genre in genres %}
+                    <a href="?genre={{ genre.slug }}" class="list-group-item list-group-item-action {% if current_genre == genre.slug %}active{% endif %}">
+                        {{ genre.name }}
+                    </a>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <h2 class="mb-4">
+            {% if query %}Search Results for "{{ query }}"
+            {% elif current_genre %}Genre: {{ current_genre|title }}
+            {% else %}All Books
+            {% endif %}
+        </h2>
+        
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            {% for book in books %}
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    {% if book.image %}
+                        <img src="{{ book.image.url }}" class="card-img-top" alt="{{ book.title }}" style="height: 250px; object-fit: cover;">
+                    {% else %}
+                        <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 250px;">No Image</div>
+                    {% endif %}
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">{{ book.title }}</h5>
+                        <p class="card-text text-muted mb-1">{{ book.author.name }}</p>
+                        <p class="card-text text-muted small">{{ book.genre.name }}</p>
+                        <p class="card-text fw-bold mt-auto">${{ book.get_discount_price }}</p>
+                        <a href="{% url 'book_detail' book.slug %}" class="btn btn-outline-primary mt-2">View Details</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info">No books found matching your criteria.</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
